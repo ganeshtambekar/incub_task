@@ -51,13 +51,15 @@ class BookingService:
         self.db.refresh(event)  # expose the new seat count to the caller
         return booking
 
-    def list_for_user(self, user: User) -> list[Booking]:
+    def list_for_user(self, user: User, limit: int = 100, offset: int = 0) -> list[Booking]:
         """The user's bookings (including cancelled ones), newest first."""
         stmt = (
             select(Booking)
             .options(joinedload(Booking.event))
             .where(Booking.user_id == user.id)
             .order_by(Booking.booked_at.desc(), Booking.id.desc())
+            .limit(limit)
+            .offset(offset)
         )
         return list(self.db.scalars(stmt).unique())
 

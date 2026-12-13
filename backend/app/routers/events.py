@@ -19,9 +19,13 @@ def create_event(data: EventCreate, service: EventService = Depends(get_event_se
 
 
 @router.get("", response_model=list[EventOut])
-def list_events(service: EventService = Depends(get_event_service)) -> list[Event]:
-    """List all upcoming events, soonest first."""
-    return service.list_upcoming()
+def list_events(
+    limit: int = Query(100, ge=1, le=500, description="Maximum events to return"),
+    offset: int = Query(0, ge=0, description="Number of events to skip"),
+    service: EventService = Depends(get_event_service),
+) -> list[Event]:
+    """List upcoming events, soonest first."""
+    return service.list_upcoming(limit=limit, offset=offset)
 
 
 @router.get("/search", response_model=list[EventOut])
@@ -35,6 +39,8 @@ def search_events(
     min_price: Decimal | None = Query(None, ge=0),
     max_price: Decimal | None = Query(None, ge=0),
     include_past: bool = False,
+    limit: int = Query(100, ge=1, le=500, description="Maximum events to return"),
+    offset: int = Query(0, ge=0, description="Number of events to skip"),
     service: EventService = Depends(get_event_service),
 ) -> list[Event]:
     """Search events by name, venue, category, date range and/or price range.
@@ -52,7 +58,7 @@ def search_events(
         max_price=max_price,
         include_past=include_past,
     )
-    return service.search(filters)
+    return service.search(filters, limit=limit, offset=offset)
 
 
 @router.get("/{event_id}", response_model=EventOut)

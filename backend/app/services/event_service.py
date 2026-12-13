@@ -58,11 +58,17 @@ class EventService:
             raise NotFoundError("Event not found")
         return event
 
-    def list_upcoming(self) -> list[Event]:
-        stmt = select(Event).where(Event.starts_at > self.clock()).order_by(Event.starts_at, Event.id)
+    def list_upcoming(self, limit: int = 100, offset: int = 0) -> list[Event]:
+        stmt = (
+            select(Event)
+            .where(Event.starts_at > self.clock())
+            .order_by(Event.starts_at, Event.id)
+            .limit(limit)
+            .offset(offset)
+        )
         return list(self.db.scalars(stmt))
 
-    def search(self, filters: EventFilters) -> list[Event]:
+    def search(self, filters: EventFilters, limit: int = 100, offset: int = 0) -> list[Event]:
         """Return events matching ``filters``, soonest first."""
         if filters.min_price is not None and filters.max_price is not None and filters.min_price > filters.max_price:
             raise InvalidInputError("min_price cannot be greater than max_price")
@@ -89,7 +95,7 @@ class EventService:
         if filters.max_price is not None:
             conditions.append(Event.ticket_price <= filters.max_price)
 
-        stmt = select(Event).where(*conditions).order_by(Event.starts_at, Event.id)
+        stmt = select(Event).where(*conditions).order_by(Event.starts_at, Event.id).limit(limit).offset(offset)
         return list(self.db.scalars(stmt))
 
     def update(self, event_id: int, data: EventUpdate) -> Event:

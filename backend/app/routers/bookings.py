@@ -1,5 +1,5 @@
 """Booking endpoints. Every route requires a valid token."""
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.dependencies import get_booking_service, get_current_user
 from app.models import Booking, User
@@ -22,11 +22,13 @@ def book_tickets(
 
 @router.get("/api/bookings/me", response_model=list[BookingOut])
 def my_bookings(
+    limit: int = Query(100, ge=1, le=500, description="Maximum bookings to return"),
+    offset: int = Query(0, ge=0, description="Number of bookings to skip"),
     current_user: User = Depends(get_current_user),
     service: BookingService = Depends(get_booking_service),
 ) -> list[Booking]:
     """The logged-in user's bookings, newest first."""
-    return service.list_for_user(current_user)
+    return service.list_for_user(current_user, limit=limit, offset=offset)
 
 
 @router.post("/api/bookings/{booking_id}/cancel", response_model=BookingOut)
