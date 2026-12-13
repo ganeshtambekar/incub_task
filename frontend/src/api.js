@@ -59,6 +59,8 @@ export const api = {
   register: (payload) => request('/api/auth/register', { method: 'POST', body: payload, auth: false }),
   login: (email, password) => request('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   me: () => request('/api/auth/me'),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+  logoutAll: () => request('/api/auth/logout-all', { method: 'POST' }),
 
   listEvents: () => request('/api/events'),
   searchEvents: (params) => request('/api/events/search', { params }),

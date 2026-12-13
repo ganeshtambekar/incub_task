@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Pencil, Plus, Trash2, Armchair } from 'lucide-react'
+import { Pencil, Plus, Trash2, Armchair, ShieldOff } from 'lucide-react'
 import { api } from '../api'
 import AddSeatsModal from '../components/AddSeatsModal'
 import CategoryBadge from '../components/CategoryBadge'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EventFormModal from '../components/EventFormModal'
 import { EmptyState, ErrorState, Loading } from '../components/StateMessage'
+import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { formatPrice, getEventState } from '../lib/eventStatus'
 import { formatDateTime } from '../lib/format'
 
 /** Admin console: add, edit and delete events, and add seats. */
 export default function Admin() {
+  const { logout } = useAuth()
   const toast = useToast()
   const [events, setEvents] = useState([])
   const [status, setStatus] = useState('loading')
@@ -61,6 +63,12 @@ export default function Admin() {
     close()
   }
 
+  async function revokeAllSessions() {
+    await api.logoutAll()
+    toast.success('All active sessions revoked. Please log in again.')
+    logout()
+  }
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -68,9 +76,14 @@ export default function Admin() {
           <h1 className="text-3xl font-extrabold sm:text-4xl">Manage events</h1>
           <p className="mt-1 text-ink-mute">Create events, change their details and top up seats.</p>
         </div>
-        <button className="btn-primary" onClick={() => setDialog({ type: 'create' })}>
-          <Plus size={16} aria-hidden="true" /> New event
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn-ghost text-xs" onClick={revokeAllSessions} title="Invalidate every active JWT for this admin account">
+            <ShieldOff size={15} aria-hidden="true" /> Revoke all sessions
+          </button>
+          <button className="btn-primary" onClick={() => setDialog({ type: 'create' })}>
+            <Plus size={16} aria-hidden="true" /> New event
+          </button>
+        </div>
       </div>
 
       <div className="mt-6">

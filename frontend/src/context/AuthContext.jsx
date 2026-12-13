@@ -56,6 +56,11 @@ export function AuthProvider({ children }) {
     [login],
   )
 
+  const logout = useCallback(() => {
+    if (session?.token) api.logout().catch(() => {})
+    apply(null)
+  }, [session, apply])
+
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
@@ -63,9 +68,9 @@ export function AuthProvider({ children }) {
       ready,
       login,
       register,
-      logout: () => apply(null),
+      logout,
     }),
-    [session, ready, login, register, apply],
+    [session, ready, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -49,3 +49,13 @@ class InvalidInputError(AppError):
     """Semantically invalid input, e.g. an inverted date or price range."""
 
     status_code = 422
+
+
+class RateLimitError(AppError):
+    """Caller exceeded the allowed request rate."""
+
+    status_code = 429
+
+    def __init__(self, detail: str, retry_after: int = 60) -> None:
+        super().__init__(detail)
+        self.retry_after = retry_after

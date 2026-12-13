@@ -4,7 +4,7 @@ from enum import StrEnum
 
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, String
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.clock import utcnow
@@ -27,7 +27,27 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120))
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(10), default=Role.USER.value)
+    token_version: Mapped[int] = mapped_column(default=1)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class RevokedToken(Base):
+    """Explicitly logged-out JWT IDs rejected until their natural expiry."""
+
+    __tablename__ = "revoked_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+
+
+class RateLimitBucket(Base):
+    """Database-backed fixed-window rate-limit counter shared across serverless instances."""
+
+    __tablename__ = "rate_limits"
+
+    key: Mapped[str] = mapped_column(String(160), primary_key=True)
+    count: Mapped[int] = mapped_column(default=0)
+    window_reset_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
 
 
 class Event(Base):
@@ -64,7 +84,10 @@ class Booking(Base):
     """
 
     __tablename__ = "bookings"
-    __table_args__ = (CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),)
+    __table_args__ = (
+        CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),
+        Index("ix_bookings_user_booked_at", "user_id", "booked_at"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)

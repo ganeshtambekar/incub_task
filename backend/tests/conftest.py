@@ -7,6 +7,7 @@ import os
 
 os.environ.setdefault("BCRYPT_ROUNDS", "4")  # keep password hashing fast in tests
 os.environ.setdefault("SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")  # opt-in per rate-limit test
 
 # Imports below intentionally come after the environment set-up above.
 import itertools  # noqa: E402
