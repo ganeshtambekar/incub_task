@@ -150,16 +150,16 @@ my bookings, admin console, mobile view). Seed the DB, run both servers and capt
 
 ## My AI Usage
 
-**Tools:** Claude (Anthropic) via the Claude chat interface. No other AI tools.
+**Tools:** Claude (Anthropic) for initial scaffolding and Antigravity (Gemini) for local setup, Vercel multi-service deployment, and production hardening.
 
 **How I used it:**
 * Gave Claude the assessment brief and asked it to build the project from scratch with FastAPI.
-* Claude proposed the architecture (routers → services → models), wrote the tests first and the implementation afterwards, ran the test suite in a sandbox, and produced the commits (each carries a `Co-authored-by: Claude` trailer).
-* Claude drafted the React UI, Tailwind design system (ticket-stub cards), Dockerfile, GitHub Actions workflow and this README.
+* Claude proposed the architecture (routers → services → models), wrote the tests first and the implementation afterwards, ran the test suite in a sandbox, and drafted the React UI, Tailwind design system (ticket-stub cards), Dockerfile, GitHub Actions workflow and initial README.
 * A flaw in one of Claude's own tests (a race-condition test that passed for the wrong reason because SQLAlchemy's weak identity map dropped the stale object) was caught by running the test against the naive code before fixing it.
+* Used Antigravity to run and verify the project locally, configure single-project Vercel Services deployment (`vercel.json`) with PostgreSQL, and implement production hardening (connection pool sizing, bounded pagination, JWT revocation/logout-all, and DB-backed IP/user rate limiting).
 
 **Reflection:** _Replace this paragraph with your own honest reflection – what you reviewed and changed
 yourself, what AI did well (boilerplate, test scaffolding, edge-case brainstorming), where you had to
 correct it, and what you learned. Be ready to discuss it in the interview._
 
-The full, unedited chat export is in [`prompts/`](prompts/).
+The full, unedited chat export is in [`prompts/`](prompts/) (including [`antigravity-session.jsonl`](prompts/antigravity-session.jsonl) and [`antigravity-session.md`](prompts/antigravity-session.md)).
