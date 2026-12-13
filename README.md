@@ -10,7 +10,7 @@ before the event starts. Admins manage events and seats.
 | Database | **SQLite file** locally, **PostgreSQL** in production (`DATABASE_URL`) – never in-memory |
 | Frontend | React 18 (Vite), Tailwind CSS 3, React Router, HTML5/CSS3 |
 | Tests | pytest + pytest-cov (backend), Vitest + Testing Library (frontend) |
-| CI/CD | GitHub Actions, Dockerfile, Render blueprint, Vercel config |
+| CI/CD | GitHub Actions, Dockerfile, Vercel full-stack config |
 
 ---
 
@@ -39,8 +39,11 @@ before the event starts. Admins manage events and seats.
 │   ├── lib/                   # pure helpers: sold-out/started rules, prices, dates
 │   ├── components/            # TicketCard, BookModal, Modal, filters, admin dialogs
 │   └── pages/                 # Login, Register, Events, MyBookings, Admin
+├── api/
+│   └── index.py               # Vercel serverless entrypoint for FastAPI
 ├── .github/workflows/ci.yml   # tests + coverage gate + build
-├── render.yaml                # API + PostgreSQL blueprint
+├── vercel.json                # full-stack Vercel build + routing config
+├── requirements.txt           # root Python deps for Vercel serverless
 ├── docs/                      # raw test reports
 └── prompts/                   # AI chat history (see "My AI Usage")
 ```
@@ -116,8 +119,7 @@ violation (sold out, too many tickets, started event, already cancelled), `401/4
 ## CI/CD and deployment
 
 * **CI** (`.github/workflows/ci.yml`): backend tests with a 90 % coverage gate (JUnit + coverage XML uploaded as artifacts), frontend tests + production build, backend Docker image build.
-* **API + database** – push to GitHub, then in Render choose *New → Blueprint* and select the repo (`render.yaml`). Set `CORS_ORIGINS`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`. A PostgreSQL database and a random `SECRET_KEY` are provisioned automatically.
-* **Frontend** – import `frontend/` in Vercel/Netlify, set `VITE_API_URL` to the Render URL (`vercel.json` adds the SPA rewrite).
+* **Full-stack on Vercel + PostgreSQL (no card required)** – create a free Postgres database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) (or Vercel Marketplace Postgres), import this repo at root in Vercel (`vercel.json` builds `frontend/` and routes `/api/*` to `api/index.py`), and set `DATABASE_URL`, `SECRET_KEY`, `SEED_ON_START=true`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 * Live URL: _add here after deploying_
 
 ---

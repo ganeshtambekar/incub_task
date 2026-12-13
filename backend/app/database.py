@@ -16,6 +16,8 @@ def make_engine(url: str) -> Engine:
     options: dict = {}
     if url.startswith("sqlite"):
         options["connect_args"] = {"check_same_thread": False}
+    else:
+        options["pool_pre_ping"] = True
     engine = create_engine(url, **options)
 
     if engine.dialect.name == "sqlite":
