@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-paper text-ink antialiased; }
+  body { @apply font-sans; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-stage ring-offset-2 ring-offset-paper; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-stage text-white hover:bg-stage-dark; }
+  .btn-ghost { @apply btn bg-white text-ink ring-1 ring-inset ring-ink/15 hover:bg-stage-tint; }
+  .btn-danger { @apply btn bg-danger text-white hover:bg-danger/90; }
+  .btn-danger-ghost { @apply btn bg-white text-danger ring-1 ring-inset ring-danger/30 hover:bg-danger-tint; }
+  .field { @apply w-full rounded-lg border-0 bg-white px-3 py-2.5 text-sm text-ink ring-1 ring-inset ring-ink/15 placeholder:text-ink-mute/70 focus:ring-2 focus:ring-stage; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+
+  /* The ticket: a body and a stub split by a perforation with two punched notches. */
+  .ticket { @apply relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-ink/10 md:flex-row; }
+  .ticket-stub { @apply relative flex shrink-0 flex-row items-center justify-between gap-4 border-t-2 border-dashed border-ink/20 bg-stage-tint/60 p-5 md:w-44 md:flex-col md:justify-center md:border-l-2 md:border-t-0 md:text-center; }
+  .ticket-notch { @apply absolute h-5 w-5 rounded-full bg-paper ring-1 ring-ink/10; }
+}
