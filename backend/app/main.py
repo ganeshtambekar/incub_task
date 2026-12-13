@@ -1,0 +1,66 @@
+"""FastAPI application factory."""
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.config import get_settings
+from app.database import init_db
+from app.exceptions import AppError
+from app.routers import auth, bookings, events
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+def _summarise(errors: list[dict]) -> str:
+    """Turn pydantic errors into one readable sentence, e.g. 'tickets: Input should be ...'."""
+    parts = []
+    for error in errors:
+        field = ".".join(str(part) for part in error["loc"][1:]) or "request"
+        parts.append(f"{field}: {error['msg'].removeprefix('Value error, ')}")
+    return "; ".join(parts)
+
+
+def create_app() -> FastAPI:
+    """Build the application (a factory keeps tests isolated)."""
+    app = FastAPI(
+        title="Event Ticket Booking API",
+        version="1.0.0",
+        description="Browse events, book tickets and manage events as an admin.",
+        lifespan=lifespan,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(get_settings().cors_origins),
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.exception_handler(AppError)
+    async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # Never echo the submitted values back (they may contain passwords).
+        errors = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": _summarise(errors), "errors": errors})
+
+    @app.get("/api/health", tags=["meta"])
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(auth.router)
+    app.include_router(events.router)
+    app.include_router(bookings.router)
+    return app
+
+
+app = create_app()
