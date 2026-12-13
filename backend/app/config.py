@@ -28,8 +28,9 @@ def normalise_database_url(url: str) -> str:
 def get_settings() -> Settings:
     """Read settings from the environment (cached for the process lifetime)."""
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    raw_db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "sqlite:///./ticket_booking.db"
     return Settings(
-        database_url=normalise_database_url(os.getenv("DATABASE_URL", "sqlite:///./ticket_booking.db")),
+        database_url=normalise_database_url(raw_db_url),
         secret_key=os.getenv("SECRET_KEY", "dev-only-secret-change-me-in-production-0123456789"),
         jwt_algorithm="HS256",
         access_token_expire_minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60")),

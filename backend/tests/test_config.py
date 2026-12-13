@@ -17,3 +17,15 @@ def test_postgres_engine_enables_pool_pre_ping():
     engine = make_engine("postgresql+psycopg://u:p@localhost/db")
     assert engine.pool._pre_ping is True
     engine.dispose()
+
+
+def test_get_settings_accepts_postgres_url_fallback(monkeypatch):
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_URL", "postgres://u:p@host/db")
+    try:
+        assert get_settings().database_url == "postgresql+psycopg://u:p@host/db"
+    finally:
+        get_settings.cache_clear()
