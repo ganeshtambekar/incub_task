@@ -22,7 +22,7 @@ async def lifespan(_: FastAPI):
             try:
                 seed_database(
                     session,
-                    admin_email=os.getenv("ADMIN_EMAIL", "admin@example.com"),
+                    admin_email=os.getenv("ADMIN_EMAIL", "admin@example.com").strip(),
                     admin_password=os.getenv("ADMIN_PASSWORD", "Admin@12345"),
                 )
             except ConflictError:  # pragma: no cover - concurrent cold-start race

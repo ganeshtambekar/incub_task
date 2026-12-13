@@ -4,7 +4,13 @@
     "frontend": {
       "root": "frontend/",
       "framework": "vite",
-      "installCommand": "npm ci --legacy-peer-deps"
+      "installCommand": "npm ci --legacy-peer-deps",
+      "rewrites": [
+        {
+          "source": "/((?!assets/|.*\\.[a-zA-Z0-9]+$).*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "backend": {
       "root": "backend/",
