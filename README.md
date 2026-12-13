@@ -39,11 +39,8 @@ before the event starts. Admins manage events and seats.
 │   ├── lib/                   # pure helpers: sold-out/started rules, prices, dates
 │   ├── components/            # TicketCard, BookModal, Modal, filters, admin dialogs
 │   └── pages/                 # Login, Register, Events, MyBookings, Admin
-├── api/
-│   └── index.py               # Vercel serverless entrypoint for FastAPI
 ├── .github/workflows/ci.yml   # tests + coverage gate + build
-├── vercel.json                # full-stack Vercel build + routing config
-├── requirements.txt           # root Python deps for Vercel serverless
+├── vercel.json                # Vercel Services config (frontend + backend)
 ├── docs/                      # raw test reports
 └── prompts/                   # AI chat history (see "My AI Usage")
 ```
@@ -119,7 +116,7 @@ violation (sold out, too many tickets, started event, already cancelled), `401/4
 ## CI/CD and deployment
 
 * **CI** (`.github/workflows/ci.yml`): backend tests with a 90 % coverage gate (JUnit + coverage XML uploaded as artifacts), frontend tests + production build, backend Docker image build.
-* **Full-stack on Vercel + PostgreSQL (no card required)** – create a free Postgres database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) (or Vercel Marketplace Postgres), import this repo at root in Vercel (`vercel.json` builds `frontend/` and routes `/api/*` to `api/index.py`), and set `DATABASE_URL`, `SECRET_KEY`, `SEED_ON_START=true`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+* **Full-stack on Vercel + PostgreSQL (no card required)** – create a free Postgres database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) (or Vercel Marketplace Postgres), import this repo at root using **Services** (`vercel.json` pairs `frontend/` and `backend/` into a single project), and set `DATABASE_URL`, `SECRET_KEY`, `SEED_ON_START=true`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 * Live URL: _add here after deploying_
 
 ---

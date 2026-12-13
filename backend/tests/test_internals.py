@@ -52,6 +52,17 @@ def test_application_lifespan_initialises_the_database(monkeypatch):
     assert calls == ["init"]
 
 
+def test_application_lifespan_seeds_when_enabled(session_factory, monkeypatch):
+    calls = []
+    monkeypatch.setenv("SEED_ON_START", "true")
+    monkeypatch.setattr(main_module, "init_db", lambda: calls.append("init"))
+    monkeypatch.setattr(main_module, "SessionLocal", session_factory)
+    monkeypatch.setattr(main_module, "seed_database", lambda _s, **_kw: calls.append("seed"))
+    with TestClient(main_module.create_app()):
+        pass
+    assert calls == ["init", "seed"]
+
+
 def test_column_types_pass_none_through():
     assert UTCDateTime().process_bind_param(None, None) is None
     assert UTCDateTime().process_result_value(None, None) is None

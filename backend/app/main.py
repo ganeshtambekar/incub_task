@@ -1,4 +1,5 @@
 """FastAPI application factory."""
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -7,14 +8,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.database import init_db
-from app.exceptions import AppError
+from app.database import SessionLocal, init_db
+from app.exceptions import AppError, ConflictError
 from app.routers import auth, bookings, events
+from app.seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    if os.getenv("SEED_ON_START", "false").lower() == "true":
+        with SessionLocal() as session:
+            try:
+                seed_database(
+                    session,
+                    admin_email=os.getenv("ADMIN_EMAIL", "admin@example.com"),
+                    admin_password=os.getenv("ADMIN_PASSWORD", "Admin@12345"),
+                )
+            except ConflictError:  # pragma: no cover - concurrent cold-start race
+                pass
     yield
 
 
